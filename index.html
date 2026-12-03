@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f1c88">
+  <title>Pendaftaran | Talk Online360</title>
+  <meta property="og:title" content="Pendaftaran | Talk Online360">
+  <meta property="og:description" content="Talk Online360: siri talk dalam talian bulanan">
+  <meta name="to360-versi" content="2">
+  <meta name="to360-target" content="https://script.google.com/macros/s/AKfycbxBf48YKp3CUDEdxOM6706XGSR_bxEVJcGNUVALvhFdscrP_YVv80SOkinVyFWvugGN/exec?p=daftar">
+  <style>
+    html, body { margin: 0; height: 100%; background: #f4f2fb; }
+    body { height: 100dvh; overflow: hidden; }
+    iframe { position: relative; z-index: 1; display: block; border: 0; width: 100%; height: 100%; }
+    .muat { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;
+      font: 600 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2f1c88; }
+    .muat a { color: #2f1c88; }
+  </style>
+</head>
+<body>
+  <div class="muat">Sedang dimuatkan...</div>
+  <iframe id="app" title="Pendaftaran | Talk Online360" allow="clipboard-write; web-share"></iframe>
+  <noscript><div class="muat"><a href="https://script.google.com/macros/s/AKfycbxBf48YKp3CUDEdxOM6706XGSR_bxEVJcGNUVALvhFdscrP_YVv80SOkinVyFWvugGN/exec?p=daftar">Buka Pendaftaran | Talk Online360</a></div></noscript>
+  <script>
+    var APP = "https://script.google.com/macros/s/AKfycbxBf48YKp3CUDEdxOM6706XGSR_bxEVJcGNUVALvhFdscrP_YVv80SOkinVyFWvugGN/exec?p=daftar";
+    var q = location.search.replace(/^\?/, "");
+    document.getElementById("app").src = APP + (q ? (APP.indexOf("?") >= 0 ? "&" : "?") + q : "");
+  </script>
+</body>
+</html>
