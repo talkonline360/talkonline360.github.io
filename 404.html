@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talk Online360</title>
+  <meta name="robots" content="noindex">
+  <style>body{font-family:sans-serif;text-align:center;padding:48px 16px;margin:0;color:#2a2470;}</style>
+</head>
+<body>
+  <p id="m">Membuka pautan...</p>
+  <script>
+  (function () {
+    var slug = location.pathname.replace(/^\/+|\/+$/g, "");
+    var m = document.getElementById("m");
+    var fail = function () { m.textContent = "Pautan tidak dijumpai."; };
+    if (!/^[A-Za-z0-9-]+$/.test(slug)) { fail(); return; }
+    var tries = 0;
+    (function go() {
+      fetch("https://raw.githubusercontent.com/talkonline360/talkonline360.github.io/HEAD/" + slug + "/index.html?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (t) {
+          var x = /<meta name="to360-target" content="([^"]+)"/.exec(t);
+          if (!x) throw 0;
+          var u = x[1].replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+          if (!/^https:\/\//.test(u)) throw 0;
+          location.replace(u);
+        })
+        .catch(function () { if (++tries < 4) setTimeout(go, 1500); else fail(); });
+    })();
+  })();
+  </script>
+</body>
+</html>
