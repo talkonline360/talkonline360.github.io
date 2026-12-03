@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2f1c88">
   <meta property="og:title" content="Dashboard | Talk Online360">
   <meta property="og:description" content="Talk Online360: siri sesi dalam talian bulanan">
-  <meta name="to360-versi" content="3.32c5ad00f193">
+  <meta name="to360-versi" content="3.dfd1dc872bd4">
   <meta name="to360-target" content="https://script.google.com/macros/s/AKfycbxBf48YKp3CUDEdxOM6706XGSR_bxEVJcGNUVALvhFdscrP_YVv80SOkinVyFWvugGN/exec">
   <base target="_top">
   <meta charset="UTF-8">
@@ -494,7 +494,7 @@ function bukaModalSesi(s) {
   $('sPenceramah').value = s ? s.penceramah : '';
   $('sPautan').value = s ? s.pautan : '';
   isiPilihan('Kategori', st.ring.kategori, s ? s.kategori : '');
-  isiPilihan('Platform', PLATFORM_ASAS.concat(st.ring.sesi.map(function (x) { return x.platform; })), s ? s.platform : '');
+  isiPilihan('Platform', PLATFORM_ASAS, s ? s.platform : ''); 
   $('sSpiPra').value = s ? (s.spiPra || '') : '';
   $('sSpiHadir').value = s ? (s.spiHadir || '') : '';
   $('sRalat').classList.add('d-none');
