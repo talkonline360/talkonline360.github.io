@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2f1c88">
   <meta property="og:title" content="Dashboard | Talk Online360">
   <meta property="og:description" content="Talk Online360: siri sesi dalam talian bulanan">
-  <meta name="to360-versi" content="3.3a7a15a485d9">
+  <meta name="to360-versi" content="3.4dd901826f22">
   <meta name="to360-target" content="https://script.google.com/macros/s/AKfycbxBf48YKp3CUDEdxOM6706XGSR_bxEVJcGNUVALvhFdscrP_YVv80SOkinVyFWvugGN/exec">
   <base target="_top">
   <meta charset="UTF-8">
@@ -555,6 +555,17 @@ function badgeSpi(v) {
   var c = /Berjaya/.test(v) ? 'badge-ahli' : /Tiada No|^Gagal/.test(v) ? 'badge-ahli-q' : 'badge-bukan';
   return '<span class="badge ' + c + '">' + esc(v.replace(/^Dalam SPI - /, '')) + '</span>';
 }
+
+
+var SPI_PRA_HADIR = 'Daftar semasa hadir';
+function spiPraSel(r) {
+  if (r.cara === 'Pautan pendaftaran') return badgeSpi(r.spiPra);
+  return r.cara === 'Semasa daftar masuk' ? '<span class="small text-secondary">' + SPI_PRA_HADIR + '</span>' : '';
+}
+function spiPraTeks(r) {
+  if (r.cara === 'Pautan pendaftaran') return r.spiPra;
+  return r.cara === 'Semasa daftar masuk' ? SPI_PRA_HADIR : '';
+}
 function spiSenarai() {
   var s = st.senarai.sesi || {};
   return { pra: !!s.spiPra, hadir: !!s.spiHadir };
@@ -575,7 +586,7 @@ function lukisSenarai() {
         '<td>' + (admin ? '<input type="checkbox" class="form-check-input" data-hadir="' + esc(r.tel) + '"' + (r.hadir ? ' checked' : '') + ' aria-label="Hadir">'
           : (r.hadir ? '✓' : '')) + '</td>' +
         '<td class="small text-secondary">' + esc(r.cara) + '</td>' +
-        (spi.pra ? '<td>' + (r.cara === 'Pautan pendaftaran' ? badgeSpi(r.spiPra) : '') + '</td>' : '') +
+        (spi.pra ? '<td>' + spiPraSel(r) + '</td>' : '') +
         (spi.hadir ? '<td>' + (r.hadir ? badgeSpi(r.spiHadir) : '') + '</td>' : '') +
         (admin ? '<td><button class="btn btn-sm btn-link text-danger p-0" data-padam="' + esc(r.tel) + '">Padam</button></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>';
@@ -603,7 +614,7 @@ $('senaraiEksport').addEventListener('click', function () {
   var s = st.senarai.sesi || {};
   eksportCsv('pendaftaran-' + (s.tarikh || '') + '.csv',
     ['Nama', 'No. Telefon', 'E-mel', 'Jantina', 'Umur', 'Lokasi', 'Keahlian', 'Hadir', 'Masa Daftar', 'Masa Hadir', 'Cara Daftar', 'SPI Pra-pendaftaran', 'SPI Kehadiran'],
-    st.senarai.rows.map(function (r) { return [r.nama, r.tel, r.emel, r.jantina, r.umur, r.lokasi, r.ahli, r.hadir ? 'Ya' : '', r.masa, r.masaHadir, r.cara, r.spiPra, r.spiHadir]; }));
+    st.senarai.rows.map(function (r) { return [r.nama, r.tel, r.emel, r.jantina, r.umur, r.lokasi, r.ahli, r.hadir ? 'Ya' : '', r.masa, r.masaHadir, r.cara, spiPraTeks(r), r.spiHadir]; }));
 });
 
 function eksportCsv(nama, head, rows) {
