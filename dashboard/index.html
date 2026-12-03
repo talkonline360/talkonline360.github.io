@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2f1c88">
   <meta property="og:title" content="Dashboard | Talk Online360">
   <meta property="og:description" content="Talk Online360: siri sesi dalam talian bulanan">
-  <meta name="to360-versi" content="3.dfd1dc872bd4">
+  <meta name="to360-versi" content="3.056749b016e4">
   <meta name="to360-target" content="https://script.google.com/macros/s/AKfycbxBf48YKp3CUDEdxOM6706XGSR_bxEVJcGNUVALvhFdscrP_YVv80SOkinVyFWvugGN/exec">
   <base target="_top">
   <meta charset="UTF-8">
@@ -173,6 +173,25 @@
       <div id="senaraiBadan"></div>
     </div>
   </div></div>
+</div>
+
+
+<div class="modal fade" id="modalPadam" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="formPadam">
+    <div class="modal-header"><h5 class="modal-title">Padam sesi</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+    <div class="modal-body">
+      <p class="mb-2">Padam sesi <strong id="padamTajuk"></strong>?</p>
+      <div class="alert alert-danger py-2 small" id="padamAmaran"></div>
+      <label class="form-label small" for="padamKataLaluan">Masukkan kata laluan anda sekali lagi untuk meneruskan</label>
+      <input type="password" class="form-control" id="padamKataLaluan" placeholder="Kata laluan" autocomplete="current-password" required>
+      <div class="small text-danger mt-2 d-none" id="padamRalat"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+      <button type="submit" class="btn btn-danger" id="btnPadamSesi">Padam</button>
+    </div>
+  </form></div>
 </div>
 
 
@@ -399,7 +418,7 @@ function lukisSesi() {
       '<td><div class="d-flex flex-wrap gap-1">' + bDaftar + bHadir +
       '<button class="btn btn-sm btn-outline-brand" data-act="senarai" data-id="' + s.id + '">Senarai</button>' +
       (admin ? '<button class="btn btn-sm btn-light" data-act="edit" data-id="' + s.id + '">Edit</button>' : '') +
-      (admin && !s.daftar ? '<button class="btn btn-sm btn-light text-danger" data-act="padam" data-id="' + s.id + '">Padam</button>' : '') +
+      (admin ? '<button class="btn btn-sm btn-light text-danger" data-act="padam" data-id="' + s.id + '">Padam</button>' : '') +
       '</div></td></tr>';
   }).join('');
   $('tab-sesi').innerHTML = '<div class="row g-3 mb-1">' + kadPautan('daftar') + kadPautan('hadir') + '</div>' +
@@ -427,10 +446,7 @@ document.addEventListener('click', function (e) {
   if (act === 'baru') bukaModalSesi(null);
   else if (act === 'edit') bukaModalSesi(s);
   else if (act === 'senarai') bukaSenarai(id);
-  else if (act === 'padam') {
-    if (!confirm('Padam sesi "' + s.tajuk + '"?')) return;
-    tindakan(b, runT('padamSesi', id), 'Sesi dipadam.');
-  } else if (act === 'daftar-buka') tindakan(b, runT('setSesiDaftar', id), 'Pendaftaran dibuka untuk sesi ini.');
+  else if (act === 'padam') bukaPadam(s); else if (act === 'daftar-buka') tindakan(b, runT('setSesiDaftar', id), 'Pendaftaran dibuka untuk sesi ini.');
   else if (act === 'daftar-tutup') tindakan(b, runT('setSesiDaftar', ''), 'Pendaftaran ditutup.');
   else if (act === 'hadir-buka') tindakan(b, runT('setSesiHadir', id), 'Daftar masuk dibuka untuk sesi ini.');
   else if (act === 'hadir-tutup') tindakan(b, runT('setSesiHadir', ''), 'Daftar masuk ditutup.');
@@ -441,6 +457,40 @@ function tindakan(btn, p, mesej) {
   return p.then(function () { toast(mesej, 'success'); return muatSesi(); })
     .catch(function (err) { btn.disabled = false; toast(err.message, 'danger'); });
 }
+
+
+var padamId = null;
+function bukaPadam(s) {
+  padamId = s.id;
+  $('padamTajuk').textContent = '"' + s.tajuk + '"';
+  $('padamAmaran').innerHTML = s.daftar
+    ? 'Sesi ini ada <strong>' + nombor(s.daftar) + ' pendaftaran</strong>' + (s.hadir ? ' (' + nombor(s.hadir) + ' hadir)' : '') +
+      '. Sesi dan <strong>semua pendaftarannya</strong> akan dipadam dari Sheet. Tindakan ini tidak boleh dibatalkan.'
+    : 'Sesi ini belum ada pendaftaran. Tindakan ini tidak boleh dibatalkan.';
+  $('padamKataLaluan').value = '';
+  $('padamRalat').classList.add('d-none');
+  $('btnPadamSesi').disabled = false;
+  bootstrap.Modal.getOrCreateInstance($('modalPadam')).show();
+}
+$('modalPadam').addEventListener('shown.bs.modal', function () { $('padamKataLaluan').focus(); });
+$('modalPadam').addEventListener('hidden.bs.modal', function () { $('padamKataLaluan').value = ''; });
+$('formPadam').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = $('btnPadamSesi'), kl = $('padamKataLaluan').value;
+  btn.disabled = true;
+  $('padamRalat').classList.add('d-none');
+  runT('padamSesi', padamId, kl).then(function (r) {
+    bootstrap.Modal.getInstance($('modalPadam')).hide();
+    toast(r && r.pendaftaran ? 'Sesi dan ' + nombor(r.pendaftaran) + ' pendaftaran dipadam.' : 'Sesi dipadam.', 'success');
+    muatSesi();
+  }).catch(function (err) {
+    btn.disabled = false;
+    $('padamKataLaluan').value = '';
+    $('padamKataLaluan').focus();
+    $('padamRalat').textContent = err.message;
+    $('padamRalat').classList.remove('d-none');
+  });
+});
 
 function tunjukQr(url, tajuk) {
   var q = qrcode(0, 'M'); q.addData(url); q.make();
