@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <title>Talk Online360</title>
+  <meta name="theme-color" content="#2f1c88">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta property="og:title" content="Talk Online360">
+  <meta property="og:description" content="Talk Online360: siri sesi dalam talian bulanan">
+  <meta name="to360-versi" content="4.a25686bd9d38">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+    html, body { margin: 0; height: 100%; background: #f4f2fb; }
+    .muat { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;
+      font: 600 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2f1c88; }
+  </style>
+</head>
+<body>
+  <div class="muat" id="m">Sedang dimuatkan...</div>
+  <script>
+  // Pautan yang baru dibuat sebelum GitHub Pages menerbitkannya: baca
+  // halamannya terus dari repositori dan paparkan di sini.
+  (function () {
+    var slug = location.pathname.replace(/^\/+|\/+$/g, "");
+    var m = document.getElementById("m");
+    var fail = function () { m.textContent = "Pautan tidak dijumpai."; };
+    if (!/^[A-Za-z0-9-]+$/.test(slug)) { fail(); return; }
+    var tries = 0;
+    (function go() {
+      fetch("https://raw.githubusercontent.com/talkonline360/talkonline360.github.io/HEAD/" + slug + "/index.html?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (t) {
+          if (t.indexOf('<meta name="to360-target"') < 0) throw 0;
+          document.open(); document.write(t); document.close();
+        })
+        .catch(function () { if (++tries < 4) setTimeout(go, 1500); else fail(); });
+    })();
+  })();
+  </script>
+</body>
+</html>
