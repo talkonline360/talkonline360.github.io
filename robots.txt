@@ -1,0 +1,16 @@
+# Talk Online360. Setiap halaman di sini berkata noindex: enjin carian boleh
+# membaca halaman hanya untuk mengetahui ia tidak boleh disenaraikan.
+User-agent: GPTBot
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: PerplexityBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: *
+Allow: /
